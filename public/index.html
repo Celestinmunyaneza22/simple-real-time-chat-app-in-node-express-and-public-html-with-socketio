@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WebSocket Chat</title>
+</head>
+<body>
+  <h2>Real-Time Chat</h2>
+  <label>User ID: <input id="userIdInput" /></label><br>
+  <button onclick="registerUser()">Register</button><br><br>
+
+  <label>Send to User ID: <input id="toUserId" /></label><br>
+  <input id="messageInput" placeholder="Type message..." />
+  <button onclick="sendMessage()">Send Message</button><br><br>
+
+  <button onclick="broadcastNotification()">Broadcast Notification</button>
+
+  <div id="messages"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    function registerUser() {
+      const userId = document.getElementById("userIdInput").value;
+      socket.emit("register", userId);
+    }
+
+    function sendMessage() {
+      const toUserId = document.getElementById("toUserId").value;
+      const message = document.getElementById("messageInput").value;
+      socket.emit("private_message", { toUserId, message });
+    }
+
+    function broadcastNotification() {
+      socket.emit("broadcast_notification", "🔔 This is a broadcast!");
+    }
+
+    socket.on("private_message", (msg) => {
+      const div = document.getElementById("messages");
+      div.innerHTML += `<p><b>Private:</b> ${msg}</p>`;
+    });
+
+    socket.on("notification", (msg) => {
+      const div = document.getElementById("messages");
+      div.innerHTML += `<p><b>Notification:</b> ${msg}</p>`;
+    });
+  </script>
+</body>
+</html>
